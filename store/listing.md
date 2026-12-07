@@ -11,8 +11,8 @@ Everything needed for a submission in the Developer Dashboard
 | Category | Daily |
 | Version | 1.0.0 |
 | .pbw | `dist/f1-race-calendar.pbw` |
-| Website URL | (optional) |
-| Source code URL | (optional; the repository is private) |
+| Website URL | https://github.com/Gerjannn/pebble-f1-calendar |
+| Source code URL | https://github.com/Gerjannn/pebble-f1-calendar |
 
 ## Description
 

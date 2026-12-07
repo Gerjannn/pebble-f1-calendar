@@ -214,9 +214,12 @@ permission prompt, and real 2027 session times (none are published yet).
 
 ## Licences
 
-* App code: see the repository owner.
+* App code, generated data files, store assets and tools: [MIT](LICENSE), © 2026 Gerjannn.
+  Use, change and share it freely.
 * Track geometry: © 2019-2025 Tomislav Bacinger, MIT licence, see
   [`tools/circuits/LICENSE.md`](tools/circuits/LICENSE.md).
-* Session data: Jolpica F1, CC BY-NC-SA 4.0 (see above).
+* Session data: Jolpica F1, CC BY-NC-SA 4.0 (see above). The data is not in this
+  repository; the app fetches it at runtime. Anyone who builds on this app must keep that
+  use non-commercial, whatever the MIT licence of the code allows.
 * Formula 1, F1 and related marks are trademarks of Formula One Licensing B.V. This is an
   unofficial app, not affiliated with Formula 1.
