@@ -10,7 +10,7 @@ static Window *s_window;
 static MenuLayer *s_menu;
 static int s_event;
 static int s_next;  // next upcoming session row, -1 if none
-static char s_header_sub[48];
+static char s_header_sub[64];
 
 // Open/close transition: the list stretches open from the horizontal line the
 // race card squashed into, and closes back into it on BACK.

@@ -3,7 +3,8 @@
 
 Run from the project root:  python3 store/make_assets.py
 Needs Pillow and the Inter font (SIL OFL); falls back to DejaVu Sans.
-Writes store/banner_720x320.png, store/icon_144.png, store/icon_80.png.
+Writes store/banner_720x320.png, store/icon_144.png, store/icon_80.png and the
+25x25 watch launcher icon resources/images/menu_icon.png.
 """
 import os
 import struct
@@ -84,11 +85,44 @@ def icon(all_tracks, bw, bh, size):
     img.resize((size, size), Image.LANCZOS).save(os.path.join(STORE, 'icon_%d.png' % size))
 
 
+def menu_icon():
+    """25x25 launcher icon (resources/images/menu_icon.png). Colour platforms show
+    app icons in greyscale on a transparent background, so it is drawn pixel-exact
+    in black with a white halo (legible on light and dark rows) and a dark grey
+    start/finish marker where the store icon has its red dot."""
+    size, SS = 25, 8
+    pts = [(3, 20), (3, 8), (6.5, 3), (11, 3.5), (13.5, 9), (17, 7.5), (21, 9.5),
+           (22, 16), (19.5, 21), (12, 21.5), (5.5, 21.5), (3, 20)]
+    sp = [(x * SS, y * SS) for x, y in pts]
+
+    def mask(width, dot=0.0):
+        m = Image.new('L', (size * SS, size * SS), 0)
+        d = ImageDraw.Draw(m)
+        if width:
+            d.line(sp, fill=255, width=int(width * SS), joint='curve')
+        if dot:
+            cx, cy = 12 * SS, 21.5 * SS
+            d.ellipse([cx - dot * SS, cy - dot * SS, cx + dot * SS, cy + dot * SS], fill=255)
+        return m.resize((size, size), Image.LANCZOS).point(lambda v: 255 if v >= 100 else 0)
+
+    halo = mask(4.6, 3.9)
+    line = mask(2.4)
+    dot = mask(0, 2.9)
+    img = Image.new('RGBA', (size, size), (0, 0, 0, 0))
+    img.paste((255, 255, 255, 255), (0, 0), halo)
+    img.paste((0, 0, 0, 255), (0, 0), line)
+    img.paste((85, 85, 85, 255), (0, 0), dot)
+    out = os.path.join(ROOT, 'resources', 'images', 'menu_icon.png')
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    img.save(out)
+
+
 def main():
     t, bw, bh = tracks()
     banner()
     icon(t, bw, bh, 144)
     icon(t, bw, bh, 80)
+    menu_icon()
     print('banner and icons written to', STORE)
 
 
