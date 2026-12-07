@@ -1,5 +1,6 @@
 #include "session_window.h"
 #include "data.h"
+#include "layout.h"
 
 #define HEADER_H 46
 #define ROW_H 54
@@ -10,6 +11,15 @@ static MenuLayer *s_menu;
 static int s_event;
 static int s_next;  // next upcoming session row, -1 if none
 static char s_header_sub[48];
+
+// Open/close transition: the list stretches open from the horizontal line the
+// race card squashed into, and closes back into it on BACK.
+static Layer *s_shutter;
+static Animation *s_anim;
+static int32_t s_open;      // 0 = closed line .. ANIMATION_NORMALIZED_MAX = fully open
+static bool s_closing;
+static ClickConfigProvider s_menu_ccp;
+static void *s_menu_ccp_ctx;
 
 static const Event *event(void) { return data_event(s_event); }
 
@@ -98,6 +108,88 @@ static void draw_row(GContext *ctx, const Layer *cell, MenuIndex *idx, void *dat
                      GTextOverflowModeTrailingEllipsis, GTextAlignmentLeft, NULL);
 }
 
+// ---------------------------------------------------------------------------
+// Transition
+
+static void shutter_update(Layer *layer, GContext *ctx) {
+  if (s_open >= ANIMATION_NORMALIZED_MAX) return;
+  GRect b = layer_get_bounds(layer);
+  int mid = b.size.h / 2;
+  int half = (int32_t)mid * s_open / ANIMATION_NORMALIZED_MAX;
+  graphics_context_set_fill_color(ctx, GColorBlack);
+  graphics_fill_rect(ctx, GRect(0, 0, b.size.w, mid - half), 0, GCornerNone);
+  graphics_fill_rect(ctx, GRect(0, mid + half, b.size.w, b.size.h - mid - half), 0, GCornerNone);
+  // The line the card collapsed into.
+  graphics_context_set_fill_color(ctx, GColorWhite);
+  graphics_fill_rect(ctx, GRect(0, mid - half - 1, b.size.w, 2), 0, GCornerNone);
+  graphics_fill_rect(ctx, GRect(0, mid + half - 1, b.size.w, 2), 0, GCornerNone);
+}
+
+static void anim_update(Animation *anim, const AnimationProgress p) {
+  // Opening eases out; closing eases in. Both drive s_open.
+  int32_t t = p;
+  if (s_closing) {
+    s_open = (int64_t)(ANIMATION_NORMALIZED_MAX - t) * (ANIMATION_NORMALIZED_MAX - t) /
+             ANIMATION_NORMALIZED_MAX;
+  } else {
+    int32_t u = ANIMATION_NORMALIZED_MAX - t;
+    s_open = ANIMATION_NORMALIZED_MAX - (int64_t)u * u / ANIMATION_NORMALIZED_MAX;
+  }
+  layer_mark_dirty(s_shutter);
+}
+
+static const AnimationImplementation ANIM_IMPL = {.update = anim_update};
+
+static void anim_finish(void) {
+  bool closing = s_closing;
+  s_open = closing ? 0 : ANIMATION_NORMALIZED_MAX;
+  if (s_shutter) layer_mark_dirty(s_shutter);
+  if (closing) window_stack_remove(s_window, false);  // card stretches back in
+}
+
+static void anim_stopped(Animation *anim, bool finished, void *ctx) {
+  if (s_anim != anim) return;
+  s_anim = NULL;
+  anim_finish();
+}
+
+static void cancel_anim(void) {
+  if (!s_anim) return;
+  Animation *a = s_anim;
+  s_anim = NULL;
+  animation_unschedule(a);
+}
+
+static void start_anim(bool closing, uint32_t ms) {
+  cancel_anim();
+  s_closing = closing;
+  s_anim = animation_create();
+  if (!s_anim) { anim_finish(); return; }
+  animation_set_implementation(s_anim, &ANIM_IMPL);
+  animation_set_duration(s_anim, ms * ANIM_SLOW);
+  animation_set_handlers(s_anim, (AnimationHandlers){.stopped = anim_stopped}, NULL);
+  animation_schedule(s_anim);
+}
+
+static void back_handler(ClickRecognizerRef r, void *ctx) {
+  if (s_closing && s_anim) return;  // already closing: ignore, never queue
+  // Close from wherever the opening got to, proportionally faster.
+  uint32_t ms = SESSIONS_CLOSE_MS * s_open / ANIMATION_NORMALIZED_MAX;
+  cancel_anim();
+  if (ms < 30) {
+    s_closing = true;
+    anim_finish();
+    return;
+  }
+  start_anim(true, ms);
+}
+
+// MenuLayer's own UP/DOWN/SELECT handling, plus our BACK.
+static void click_config(void *ctx) {
+  if (s_menu_ccp) s_menu_ccp(ctx);
+  window_single_click_subscribe(BUTTON_ID_BACK, back_handler);
+}
+
 static void window_load(Window *window) {
   Layer *root = window_get_root_layer(window);
   s_menu = menu_layer_create(layer_get_bounds(root));
@@ -112,7 +204,15 @@ static void window_load(Window *window) {
   menu_layer_set_normal_colors(s_menu, GColorBlack, GColorWhite);
   menu_layer_set_highlight_colors(s_menu, GColorDarkGray, GColorWhite);
   menu_layer_set_click_config_onto_window(s_menu, window);
+  s_menu_ccp = window_get_click_config_provider(window);
+  s_menu_ccp_ctx = window_get_click_config_context(window);
+  window_set_click_config_provider_with_context(window, click_config, s_menu_ccp_ctx);
   layer_add_child(root, menu_layer_get_layer(s_menu));
+  s_shutter = layer_create(layer_get_bounds(root));
+  layer_set_update_proc(s_shutter, shutter_update);
+  layer_add_child(root, s_shutter);
+  s_open = 0;
+  start_anim(false, SESSIONS_OPEN_MS);
   refresh_next();
   if (s_next > 0) {
     menu_layer_set_selected_index(s_menu, MenuIndex(0, s_next), MenuRowAlignCenter, false);
@@ -120,6 +220,10 @@ static void window_load(Window *window) {
 }
 
 static void window_unload(Window *window) {
+  cancel_anim();
+  s_closing = false;
+  layer_destroy(s_shutter);
+  s_shutter = NULL;
   menu_layer_destroy(s_menu);
   s_menu = NULL;
   window_destroy(s_window);
@@ -135,7 +239,7 @@ void session_window_push(int event_index) {
     .load = window_load,
     .unload = window_unload,
   });
-  window_stack_push(s_window, true);
+  window_stack_push(s_window, false);  // our own transition, see start_anim()
 }
 
 void session_window_data_changed(bool season_changed) {
