@@ -277,8 +277,10 @@ void card_window_destroy(void) {
   s_window = NULL;
 }
 
-void card_window_data_changed(void) {
+void card_window_data_changed(bool season_changed) {
   if (!s_card_layer) return;
+  stop_animation();
+  if (season_changed) s_index = data_initial_index(time(NULL));
   if (s_index >= data_count()) s_index = data_count() - 1;
   show_index(s_index);
 }

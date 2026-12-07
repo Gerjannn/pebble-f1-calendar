@@ -17,12 +17,13 @@ static void refresh_next(void) {
   const Event *ev = event();
   s_next = ev ? data_next_session(ev, time(NULL)) : -1;
   if (!ev) return;
+  char dates[20];
+  data_format_dates(ev, dates, sizeof(dates));
   if (ev->type == EVENT_TESTING) {
-    snprintf(s_header_sub, sizeof(s_header_sub), "Pre-season testing");
-  } else if (ev->type == EVENT_SPRINT) {
-    snprintf(s_header_sub, sizeof(s_header_sub), "Round %d  ·  Sprint weekend", ev->round);
+    snprintf(s_header_sub, sizeof(s_header_sub), "%s", dates);
   } else {
-    snprintf(s_header_sub, sizeof(s_header_sub), "Round %d", ev->round);
+    snprintf(s_header_sub, sizeof(s_header_sub), "Round %d  ·  %s%s", ev->round, dates,
+             ev->type == EVENT_SPRINT ? "  ·  Sprint" : "");
   }
 }
 
@@ -137,9 +138,9 @@ void session_window_push(int event_index) {
   window_stack_push(s_window, true);
 }
 
-void session_window_data_changed(void) {
+void session_window_data_changed(bool season_changed) {
   if (!s_menu) return;
-  if (!data_event(s_event)) {
+  if (season_changed || !data_event(s_event)) {
     window_stack_remove(s_window, false);
     return;
   }

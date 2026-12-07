@@ -35,6 +35,16 @@
         }
       ]
     },
-    "capabilities": []
+    "capabilities": [],
+    "usesPermissions": [
+      {
+        "name": "Internet",
+        "parameters": {
+          "domains": [
+            "api.jolpi.ca"
+          ]
+        }
+      }
+    ]
   }
 }

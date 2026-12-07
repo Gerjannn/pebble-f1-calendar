@@ -1,7 +1,14 @@
 #include <pebble.h>
 #include "card_window.h"
 #include "data.h"
+#include "session_window.h"
+#include "sync.h"
 #include "tracks.h"
+
+static void data_changed(bool season_changed) {
+  card_window_data_changed(season_changed);
+  session_window_data_changed(season_changed);
+}
 
 static void init(void) {
   data_init();
@@ -12,9 +19,11 @@ static void init(void) {
   app_touch_navigation_enable(true);
 #endif
   card_window_push();
+  sync_init(data_changed);
 }
 
 static void deinit(void) {
+  sync_deinit();
   card_window_destroy();
   tracks_deinit();
   data_deinit();

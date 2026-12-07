@@ -147,20 +147,14 @@ static void build_bundled(void) {
   }
 }
 
-// Match an API record to a bundled event: same circuit (and testing vs race),
-// falling back to the round number when the circuit is unknown.
+// Match an API record to a bundled event by circuit (testing kept apart from
+// the race at the same track). A round at a circuit the bundled calendar does
+// not have is ignored rather than guessed onto another event.
 static int find_bundled(const uint8_t *b) {
+  if (b[2] == NO_TRACK) return -1;
   bool testing = b[1] == EVENT_TESTING;
-  if (b[2] != NO_TRACK) {
-    for (int i = 0; i < s_count; i++) {
-      if (s_events[i].track == b[2] && (s_events[i].type == EVENT_TESTING) == testing) return i;
-    }
-  }
   for (int i = 0; i < s_count; i++) {
-    if (s_events[i].round == b[0] && (s_events[i].type == EVENT_TESTING) == testing &&
-        (b[2] == NO_TRACK || s_events[i].track == NO_TRACK)) {
-      return i;
-    }
+    if (s_events[i].track == b[2] && (s_events[i].type == EVENT_TESTING) == testing) return i;
   }
   return -1;
 }
