@@ -1,0 +1,40 @@
+{
+  "name": "f1-calendar",
+  "author": "Gerjannn",
+  "version": "1.0.0",
+  "keywords": [
+    "pebble-app"
+  ],
+  "private": true,
+  "dependencies": {},
+  "pebble": {
+    "displayName": "F1 Calendar",
+    "uuid": "5268e2bd-da4a-4a86-982a-f2980757f8e2",
+    "sdkVersion": "3",
+    "enableMultiJS": true,
+    "targetPlatforms": [
+      "emery"
+    ],
+    "watchapp": {
+      "watchface": false
+    },
+    "messageKeys": [
+      "CMD",
+      "SEASON",
+      "TOTAL",
+      "INDEX",
+      "DATA",
+      "STATUS"
+    ],
+    "resources": {
+      "media": [
+        {
+          "type": "raw",
+          "name": "TRACKS",
+          "file": "data/tracks.bin"
+        }
+      ]
+    },
+    "capabilities": []
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "season": 2027,
+  "source": "https://www.formula1.com/en/racing/2027 (checked 2026-12-07)",
+  "events": [
+    {"round": 0, "type": "testing", "name": "Pre-Season Testing", "circuit": "Bahrain International Circuit", "track": "bh-2002", "jolpica": "bahrain", "start": "2027-02-24", "end": "2027-02-27"},
+    {"round": 1,  "type": "sprint", "name": "Bahrain Grand Prix", "circuit": "Bahrain International Circuit", "track": "bh-2002", "jolpica": "bahrain", "start": "2027-03-12", "end": "2027-03-14"},
+    {"round": 2,  "type": "race", "name": "Saudi Arabian Grand Prix", "circuit": "Jeddah Corniche Circuit", "track": "sa-2021", "jolpica": "jeddah", "start": "2027-03-19", "end": "2027-03-21"},
+    {"round": 3,  "type": "sprint", "name": "Australian Grand Prix", "circuit": "Albert Park Circuit", "track": "au-1953", "jolpica": "albert_park", "start": "2027-04-02", "end": "2027-04-04"},
+    {"round": 4,  "type": "sprint", "name": "Japanese Grand Prix", "circuit": "Suzuka International Racing Course", "short": "Suzuka Circuit", "track": "jp-1962", "jolpica": "suzuka", "start": "2027-04-09", "end": "2027-04-11"},
+    {"round": 5,  "type": "race", "name": "Chinese Grand Prix", "circuit": "Shanghai International Circuit", "track": "cn-2004", "jolpica": "shanghai", "start": "2027-04-16", "end": "2027-04-18"},
+    {"round": 6,  "type": "race", "name": "Miami Grand Prix", "circuit": "Miami International Autodrome", "track": "us-2022", "jolpica": "miami", "start": "2027-04-30", "end": "2027-05-02"},
+    {"round": 7,  "type": "sprint", "name": "Canadian Grand Prix", "circuit": "Circuit Gilles Villeneuve", "track": "ca-1978", "jolpica": "villeneuve", "start": "2027-05-21", "end": "2027-05-23"},
+    {"round": 8,  "type": "sprint", "name": "Monaco Grand Prix", "circuit": "Circuit de Monaco", "track": "mc-1929", "jolpica": "monaco", "start": "2027-06-04", "end": "2027-06-06"},
+    {"round": 9,  "type": "race", "name": "Portuguese Grand Prix", "circuit": "Autódromo Internacional do Algarve", "short": "Algarve (Portimão)", "track": "pt-2008", "jolpica": "portimao", "start": "2027-06-18", "end": "2027-06-20"},
+    {"round": 10, "type": "sprint", "name": "British Grand Prix", "circuit": "Silverstone Circuit", "track": "gb-1948", "jolpica": "silverstone", "start": "2027-07-02", "end": "2027-07-04"},
+    {"round": 11, "type": "race", "name": "Austrian Grand Prix", "circuit": "Red Bull Ring", "track": "at-1969", "jolpica": "red_bull_ring", "start": "2027-07-09", "end": "2027-07-11"},
+    {"round": 12, "type": "race", "name": "Belgian Grand Prix", "circuit": "Circuit de Spa-Francorchamps", "short": "Spa-Francorchamps", "track": "be-1925", "jolpica": "spa", "start": "2027-07-23", "end": "2027-07-25"},
+    {"round": 13, "type": "race", "name": "Hungarian Grand Prix", "circuit": "Hungaroring", "track": "hu-1986", "jolpica": "hungaroring", "start": "2027-07-30", "end": "2027-08-01"},
+    {"round": 14, "type": "sprint", "name": "Italian Grand Prix", "circuit": "Autodromo Nazionale Monza", "track": "it-1922", "jolpica": "monza", "start": "2027-09-03", "end": "2027-09-05"},
+    {"round": 15, "type": "race", "name": "Spanish Grand Prix", "circuit": "Madring", "track": "es-2026", "jolpica": "madring", "start": "2027-09-10", "end": "2027-09-12"},
+    {"round": 16, "type": "race", "name": "Azerbaijan Grand Prix", "circuit": "Baku City Circuit", "track": "az-2016", "jolpica": "baku", "start": "2027-09-24", "end": "2027-09-26"},
+    {"round": 17, "type": "race", "name": "Turkish Grand Prix", "circuit": "Intercity Istanbul Park", "short": "Istanbul Park", "track": "tr-2005", "jolpica": "istanbul", "start": "2027-10-01", "end": "2027-10-03"},
+    {"round": 18, "type": "race", "name": "Singapore Grand Prix", "circuit": "Marina Bay Street Circuit", "track": "sg-2008", "jolpica": "marina_bay", "start": "2027-10-08", "end": "2027-10-10"},
+    {"round": 19, "type": "race", "name": "United States Grand Prix", "circuit": "Circuit of the Americas", "track": "us-2012", "jolpica": "americas", "start": "2027-10-22", "end": "2027-10-24"},
+    {"round": 20, "type": "race", "name": "Mexico City Grand Prix", "circuit": "Autódromo Hermanos Rodríguez", "short": "Hermanos Rodríguez", "track": "mx-1962", "jolpica": "rodriguez", "start": "2027-10-29", "end": "2027-10-31"},
+    {"round": 21, "type": "sprint", "name": "São Paulo Grand Prix", "circuit": "Autódromo José Carlos Pace", "short": "Interlagos", "track": "br-1940", "jolpica": "interlagos", "start": "2027-11-05", "end": "2027-11-07"},
+    {"round": 22, "type": "race", "name": "Las Vegas Grand Prix", "circuit": "Las Vegas Strip Circuit", "track": "us-2023", "jolpica": "vegas", "start": "2027-11-18", "end": "2027-11-20"},
+    {"round": 23, "type": "sprint", "name": "Qatar Grand Prix", "circuit": "Lusail International Circuit", "track": "qa-2004", "jolpica": "losail", "start": "2027-12-03", "end": "2027-12-05"},
+    {"round": 24, "type": "sprint", "name": "Abu Dhabi Grand Prix", "circuit": "Yas Marina Circuit", "track": "ae-2009", "jolpica": "yas_marina", "start": "2027-12-10", "end": "2027-12-12"}
+  ]
+}

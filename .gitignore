@@ -1,0 +1,7 @@
+build/
+.lock-waf*
+*.pyc
+__pycache__/
+node_modules/
+.vscode/
+screenshot.png
