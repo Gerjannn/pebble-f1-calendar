@@ -16,3 +16,7 @@
 #define DATE_H 20
 #define DATE_TOP_PAD 0
 #define LABEL_GAP 8
+
+// Animation tuning
+#define BOUNCE_PX 10
+#define BOUNCE_MS 220

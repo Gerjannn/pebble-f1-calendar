@@ -6,6 +6,11 @@
 static void init(void) {
   data_init();
   tracks_init();
+#if defined(PBL_TOUCH)
+  // Lets the session list (MenuLayer) scroll by drag. The race card opts out
+  // of the bridge and uses its own recognizers.
+  app_touch_navigation_enable(true);
+#endif
   card_window_push();
 }
 

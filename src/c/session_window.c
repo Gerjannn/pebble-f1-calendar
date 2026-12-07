@@ -9,7 +9,7 @@ static Window *s_window;
 static MenuLayer *s_menu;
 static int s_event;
 static int s_next;  // next upcoming session row, -1 if none
-static char s_header_sub[32];
+static char s_header_sub[48];
 
 static const Event *event(void) { return data_event(s_event); }
 
