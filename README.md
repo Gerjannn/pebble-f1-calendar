@@ -1,6 +1,6 @@
-# F1 Calendar for Pebble Time 2
+# F1 Race Calendar for Pebble Time 2
 
-A Formula 1 calendar **watchapp** for the Pebble Time 2 (`emery`: 200×228, 64 colours,
+**F1 Race Calendar** is a Formula 1 calendar **watchapp** for the Pebble Time 2 (`emery`: 200×228, 64 colours,
 touchscreen). Native C with the Pebble SDK (4.44) and PebbleKit JS for networking.
 
 | Race card | Sprint weekend | Session list (times TBC) | Session list (test data) |
@@ -9,15 +9,20 @@ touchscreen). Native C with the Pebble SDK (4.44) and PebbleKit JS for networkin
 
 The last screenshot uses *test data* (real 2026 times shifted by 52 weeks, see
 [Development](#development)); official 2027 session times were not published yet.
-More: [`docs/screenshots/`](docs/screenshots), all 25 cards in
+Demo: [`docs/screenshots/demo.gif`](docs/screenshots/demo.gif). More: [`docs/screenshots/`](docs/screenshots), all 25 cards in
 [`all_race_cards.png`](docs/screenshots/all_race_cards.png), and every track in the
 [contact sheet](docs/tracks_contact_sheet.png).
+
+## Appstore
+
+Listing text, banner, icons, screenshots and the demo GIF are in [`store/`](store); see
+[`store/listing.md`](store/listing.md).
 
 ## Using it
 
 **Screen 1, race card** (black): the track layout as a white line (red dot = start/finish),
 the circuit name and the weekend dates as F1 publishes them (local to the track), with the
-round number in red (`TEST` for pre-season testing). The app opens on the current or next
+round and the number of rounds in red, e.g. `R3/24` (`TEST` for pre-season testing). The app opens on the current or next
 event; once a season's last race is over it moves to the next season when that exists.
 
 | Action | Buttons | Touch |
@@ -41,11 +46,11 @@ watch has been woken (button press or wake gesture); that is PebbleOS behaviour.
 ## Install on the watch
 
 The build output is `build/F1 calendar.pbw`; a copy is kept at
-[`dist/f1-calendar.pbw`](dist/f1-calendar.pbw).
+[`dist/f1-race-calendar.pbw`](dist/f1-race-calendar.pbw).
 
 * **From your computer:** enable the developer connection in the Pebble phone app, note the
-  phone's IP address, then run `pebble install --phone <phone-ip> dist/f1-calendar.pbw`.
-* **From the phone:** copy `f1-calendar.pbw` to the phone and open it with the Pebble app.
+  phone's IP address, then run `pebble install --phone <phone-ip> dist/f1-race-calendar.pbw`.
+* **From the phone:** copy `f1-race-calendar.pbw` to the phone and open it with the Pebble app.
 
 The app needs the phone only to refresh times; without it the bundled calendar (or the last
 cached data) shows straight away.

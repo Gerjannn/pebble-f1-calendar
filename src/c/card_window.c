@@ -32,7 +32,7 @@ typedef struct {
   GFont font;
   int name_h;
   char dates[24];
-  char label[8];
+  char label[12];
 } CardText;
 
 static CardText s_text[2];  // [0] = current card, [1] = spare for transitions
@@ -68,7 +68,7 @@ static void layout_text(CardText *ct, int index) {
   if (ev->type == EVENT_TESTING) {
     strncpy(ct->label, "TEST", sizeof(ct->label));
   } else {
-    snprintf(ct->label, sizeof(ct->label), "R%d", ev->round);
+    snprintf(ct->label, sizeof(ct->label), "R%d/%d", ev->round, data_round_count());
   }
 }
 

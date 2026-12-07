@@ -8,7 +8,7 @@
   "private": true,
   "dependencies": {},
   "pebble": {
-    "displayName": "F1 Calendar",
+    "displayName": "F1 Race Calendar",
     "uuid": "5268e2bd-da4a-4a86-982a-f2980757f8e2",
     "sdkVersion": "3",
     "enableMultiJS": true,

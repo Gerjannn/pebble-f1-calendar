@@ -259,6 +259,13 @@ void data_deinit(void) {
 // Queries
 
 uint16_t data_season(void) { return s_season; }
+int data_round_count(void) {
+  int n = 0;
+  for (int i = 0; i < s_count; i++) {
+    if (s_events[i].type != EVENT_TESTING && s_events[i].round > n) n = s_events[i].round;
+  }
+  return n;
+}
 int data_count(void) { return s_count; }
 const Event *data_event(int index) {
   return (index >= 0 && index < s_count) ? &s_events[index] : NULL;

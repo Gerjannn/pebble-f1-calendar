@@ -32,7 +32,7 @@ static void refresh_next(void) {
   if (ev->type == EVENT_TESTING) {
     snprintf(s_header_sub, sizeof(s_header_sub), "%s", dates);
   } else {
-    snprintf(s_header_sub, sizeof(s_header_sub), "Round %d  ·  %s%s", ev->round, dates,
+    snprintf(s_header_sub, sizeof(s_header_sub), "Round %d/%d  ·  %s%s", ev->round, data_round_count(), dates,
              ev->type == EVENT_SPRINT ? "  ·  Sprint" : "");
   }
 }

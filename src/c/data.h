@@ -62,6 +62,8 @@ void data_deinit(void);
 
 uint16_t data_season(void);
 int data_count(void);
+// Number of championship rounds in the season (highest round number).
+int data_round_count(void);
 const Event *data_event(int index);
 
 // Index of the current or next event at `now`, or the last one if all are over.
