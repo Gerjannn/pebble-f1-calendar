@@ -17,7 +17,7 @@ const BundledEvent BUNDLED_EVENTS[] = {
   {  9, EVENT_RACE   ,  8,  6, 18,  6, 20, "Portuguese Grand Prix", "Autódromo Internacional do Algarve", "Algarve (Portimão)" },
   { 10, EVENT_SPRINT ,  9,  7,  2,  7,  4, "British Grand Prix", "Silverstone Circuit", "Silverstone Circuit" },
   { 11, EVENT_RACE   , 10,  7,  9,  7, 11, "Austrian Grand Prix", "Red Bull Ring", "Red Bull Ring" },
-  { 12, EVENT_RACE   , 11,  7, 23,  7, 25, "Belgian Grand Prix", "Circuit de Spa-Francorchamps", "Spa-Francorchamps" },
+  { 12, EVENT_RACE   , 11,  7, 23,  7, 25, "Belgian Grand Prix", "Spa-Francorchamps", "Spa-Francorchamps" },
   { 13, EVENT_RACE   , 12,  7, 30,  8,  1, "Hungarian Grand Prix", "Hungaroring", "Hungaroring" },
   { 14, EVENT_SPRINT , 13,  9,  3,  9,  5, "Italian Grand Prix", "Autodromo Nazionale Monza", "Autodromo Nazionale Monza" },
   { 15, EVENT_RACE   , 14,  9, 10,  9, 12, "Spanish Grand Prix", "Madring", "Madring" },

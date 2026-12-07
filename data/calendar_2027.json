@@ -14,7 +14,7 @@
     {"round": 9,  "type": "race", "name": "Portuguese Grand Prix", "circuit": "Autódromo Internacional do Algarve", "short": "Algarve (Portimão)", "track": "pt-2008", "jolpica": "portimao", "start": "2027-06-18", "end": "2027-06-20"},
     {"round": 10, "type": "sprint", "name": "British Grand Prix", "circuit": "Silverstone Circuit", "track": "gb-1948", "jolpica": "silverstone", "start": "2027-07-02", "end": "2027-07-04"},
     {"round": 11, "type": "race", "name": "Austrian Grand Prix", "circuit": "Red Bull Ring", "track": "at-1969", "jolpica": "red_bull_ring", "start": "2027-07-09", "end": "2027-07-11"},
-    {"round": 12, "type": "race", "name": "Belgian Grand Prix", "circuit": "Circuit de Spa-Francorchamps", "short": "Spa-Francorchamps", "track": "be-1925", "jolpica": "spa", "start": "2027-07-23", "end": "2027-07-25"},
+    {"round": 12, "type": "race", "name": "Belgian Grand Prix", "circuit": "Spa-Francorchamps", "track": "be-1925", "jolpica": "spa", "start": "2027-07-23", "end": "2027-07-25"},
     {"round": 13, "type": "race", "name": "Hungarian Grand Prix", "circuit": "Hungaroring", "track": "hu-1986", "jolpica": "hungaroring", "start": "2027-07-30", "end": "2027-08-01"},
     {"round": 14, "type": "sprint", "name": "Italian Grand Prix", "circuit": "Autodromo Nazionale Monza", "track": "it-1922", "jolpica": "monza", "start": "2027-09-03", "end": "2027-09-05"},
     {"round": 15, "type": "race", "name": "Spanish Grand Prix", "circuit": "Madring", "track": "es-2026", "jolpica": "madring", "start": "2027-09-10", "end": "2027-09-12"},
