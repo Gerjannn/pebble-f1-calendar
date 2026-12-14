@@ -34,6 +34,12 @@ Press SELECT or tap the card for the session times: practice, sprint qualifying,
 Session times: Jolpica F1 API (CC BY-NC-SA 4.0). Track layouts: bacinger/f1-circuits (MIT). Unofficial app, not affiliated with Formula 1. Formula 1 and F1 are trademarks of Formula One Licensing B.V.
 ```
 
+## Release notes (1.1.0)
+
+```
+Official 2027 sprint, qualifying and race start times are now built in, shown in your time zone. Practice times follow from the phone once published. Sessions are always listed in weekend order.
+```
+
 ## Release notes (1.0.0)
 
 ```
