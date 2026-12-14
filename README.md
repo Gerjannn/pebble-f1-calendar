@@ -209,6 +209,9 @@ Done in the emery emulator (SDK 4.44):
 * longest circuit names: every name fits in two lines of Gothic 24 Bold (see
   `all_race_cards.png`); Spa uses its curated short form;
 * sprint weekend session lists, `Times TBC`, next-session bar, 12 h and 24 h clock;
+* bundled official 2027 times (Bahrain, Saudi Arabia, Britain, Las Vegas, 12 h and 24 h); with
+  test data merged in, rounds Jolpica lacks keep their bundled times, a session Jolpica has no
+  time for keeps its bundled time, and the list stays in weekend order;
 * first and last event bounce, no wrap-around; rapid presses (40 presses at 25 ms) end on the
   right card with no queued animations;
 * season rollover to a following season (with test data);

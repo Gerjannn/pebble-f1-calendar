@@ -174,15 +174,14 @@ static void merge_sessions(const Rec *r, Event *ev) {
     }
     if (t != 0) ev->sessions[k].start = t;
   }
-  // Keep weekend order: by start time when both are known, else by session type
-  // (types are numbered in weekend order). Insertion sort, at most 6 entries.
+  // Keep weekend order. Session types are numbered in weekend order (current
+  // formats), which also places TBC sessions correctly; sorting by time only
+  // where both are known would not be a consistent order. Insertion sort, <= 6.
   for (int i = 1; i < ev->num_sessions; i++) {
     Session cur = ev->sessions[i];
     int j = i - 1;
     while (j >= 0) {
-      const Session *o = &ev->sessions[j];
-      bool after = (o->start && cur.start) ? o->start > cur.start : o->type > cur.type;
-      if (!after) break;
+      if (ev->sessions[j].type <= cur.type) break;
       ev->sessions[j + 1] = ev->sessions[j];
       j--;
     }
