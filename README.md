@@ -3,12 +3,12 @@
 **F1 Race Calendar** is a Formula 1 calendar **watchapp** for the Pebble Time 2 (`emery`: 200×228, 64 colours,
 touchscreen). Native C with the Pebble SDK (4.44) and PebbleKit JS for networking.
 
-| Race card | Sprint weekend | Session list (times TBC) | Session list (test data) |
+| Race card | Sprint weekend | Testing (times TBC) | Session list (official times) |
 | --- | --- | --- | --- |
-| ![](docs/screenshots/card_testing.png) | ![](docs/screenshots/card_r1_bahrain_sprint.png) | ![](docs/screenshots/sessions_times_tbc.png) | ![](docs/screenshots/sessions_testdata_24h_next.png) |
+| ![](docs/screenshots/card_testing.png) | ![](docs/screenshots/card_r1_bahrain_sprint.png) | ![](docs/screenshots/sessions_times_tbc.png) | ![](docs/screenshots/sessions_2027_saudi_24h.png) |
 
-The last screenshot uses *test data* (real 2026 times shifted by 52 weeks, see
-[Development](#development)); official 2027 session times were not published yet.
+The session list shows the official 2027 sprint, qualifying and race times (watch in CET).
+More in `docs/screenshots/sessions_2027_*` (Bahrain, Saudi Arabia, Britain, Las Vegas; 12 h and 24 h).
 Demo: [`docs/screenshots/demo.gif`](docs/screenshots/demo.gif). More: [`docs/screenshots/`](docs/screenshots), all 25 cards in
 [`all_race_cards.png`](docs/screenshots/all_race_cards.png), and every track in the
 [contact sheet](docs/tracks_contact_sheet.png).
@@ -71,10 +71,22 @@ Authority, highest first:
    7 Dec 2026), including pre-season testing in Bahrain (24-27 Feb). The weekend dates on the
    race card always come from this file, never from converted session times (Las Vegas, for
    example, falls on another day in Europe).
-2. **[Jolpica F1 API](https://github.com/jolpica/jolpica-f1)** for session times, fetched by
+2. **Official start times** (sprint, qualifying, race), published by F1 on 9 Dec 2026:
+   <https://www.formula1.com/en/latest/article/official-grand-prix-start-times-for-2027-f1-season-confirmed.1rQfmyNMmlfKoSXqRXuP6G>.
+   Stored in `data/calendar_2027.json` exactly as published, in **local track time**, with each
+   circuit's IANA time zone (`tz`). `tools/build_data.py` converts them to UTC with Python
+   `zoneinfo` (so daylight saving is right per circuit and date) and writes them into
+   `src/c/calendar_data.c`; it rejects times that fall in a DST gap or overlap. F1 gives the
+   race date only; qualifying and sprint are on the day before the race (Friday in Las Vegas,
+   whose race is on Saturday night). Practice and sprint qualifying times were not published,
+   nor were testing hours: those stay `Times TBC`. Nothing is estimated.
+   A Jolpica time for the same session replaces the bundled one (see 3).
+3. **[Jolpica F1 API](https://github.com/jolpica/jolpica-f1)** for session times, fetched by
    the phone at runtime: `https://api.jolpi.ca/ergast/f1/{season}.json`. API rounds are matched
    to bundled events by circuit; rounds at circuits not in the bundled calendar are ignored
-   (and logged). For a season that is not bundled (a later one), the API also provides the
+   (and logged). Merging is per session: a Jolpica time replaces a bundled time only when
+   Jolpica has a time for that session, so an empty or partial answer never wipes the bundled
+   official times, while practice times appear once Jolpica has them. For a season that is not bundled (a later one), the API also provides the
    rounds, names and dates (Jolpica's dates are UTC dates).
 
 **Jolpica attribution.** Session times are provided by the
@@ -94,15 +106,26 @@ Nothing is fetched from formula1.com or livetiming.formula1.com by the app.
 * The watch stages the records and commits them only when the set is complete. An empty answer
   (2027 is empty in Jolpica today) or a failed fetch changes nothing; a round that lost its
   times keeps the cached ones.
-* Cache: persist API, versioned format (`FORMAT_VERSION` in `src/c/data.c`), one key per round
+* Cache: persist API, versioned format (`FORMAT_VERSION` in `src/c/data.c`, now 2: caches from
+  earlier builds, which might hold test-mode times, are dropped and refetched), one key per round
   (each well under `PERSIST_DATA_MAX_LENGTH`, 256 B), about 1 KB in total for a season.
 * Refresh only while the app is open: at most every 24 h, every 6 h in a race week (the next
   event starts within 7 days), and failed attempts at most once an hour. No background worker.
 
-### Jolpica cross-check (7 Dec 2026)
+### Start time cross-check (14 Dec 2026)
+
+All 24 converted race times match two independent tables: race start in CET/CEST
+([news.gp](https://www.news.gp/en/f1-reveals-2027-race-start-times-with-bahrain-opener-at-16-00-cet))
+and in UK time ([gpblog](https://www.gpblog.com/en/breaking-news/f1-2027-start-times-confirmed-new-sprint-slots-saturday-night-in-vegas-and-a-2100-saudi-finish)).
+Las Vegas: Saturday 20 Nov 20:00 local = Sunday 21 Nov 05:00 CET, as both say. The local sprint and
+qualifying times match gpblog's sprint-weekend table; no second source gave them in another
+time zone, so their UTC conversion rests on the same zone data as the race times.
+
+### Jolpica cross-check (7 Dec 2026, again 14 Dec 2026)
 
 * **2027:** the API returns **0 rounds** (`"total": "0"`), so all 24 official rounds and the
-  testing are missing there. The app shows `Times TBC` until times appear.
+  testing are missing there. The app shows the bundled official times, and `Times TBC` for
+  practice, until Jolpica has them.
 * **2026** (for reference, 23 rounds): no Bahrain or Saudi Arabian GP; it lists Barcelona
   (`catalunya`), Zandvoort (`zandvoort`) and a "Bahrain Grand Prix in Malaysia" at Sepang,
   none of which are on the 2027 calendar. Portugal (`portimao`) and Türkiye (`istanbul`) are
@@ -196,7 +219,9 @@ Done in the emery emulator (SDK 4.44):
 **Not verified in the emulator:** real touch hardware feel (thresholds, flick speed), the
 `non_navigational` behaviour before an interaction session (the emulator always reported
 `0`), animation smoothness and battery use on the real watch, the real phone app's network
-permission prompt, and real 2027 session times (none are published yet).
+permission prompt, and Jolpica's real 2027 session times (none are published yet). The
+emulator keeps the UTC offset it started with (CET), so in summer it shows times one hour
+early; a real watch gets daylight saving from the phone.
 
 ### Checklist for the real watch
 

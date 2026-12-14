@@ -1,14 +1,16 @@
 #include "data.h"
 
 // ---------------------------------------------------------------------------
-// Record wire/persist format (version 1). The phone sends exactly this and the
+// Record wire/persist format (records unchanged since version 1). The phone sends exactly this and the
 // watch persists it as received (names stripped for the bundled season):
 //   [0] round  [1] type  [2] track  [3] start_mon [4] start_day [5] end_mon [6] end_day
 //   [7] n      then n * { u8 session type, u32 LE UTC epoch (0 = TBC) }
 //   then optional "event name\0circuit name\0"
 // ---------------------------------------------------------------------------
 
-#define FORMAT_VERSION 1
+// Version 2: bundled official times arrived; caches written by earlier builds
+// (which could hold shifted test-mode times) are dropped and refetched.
+#define FORMAT_VERSION 2
 #define KEY_META 1
 #define KEY_REC_BASE 100
 #define REC_MAX 128
@@ -144,6 +146,47 @@ static void build_bundled(void) {
     ev->circuit = b->circuit;
     ev->circuit_short = b->circuit_short;
     default_sessions(ev);
+    for (int k = 0; k < ev->num_sessions; k++) {
+      Session *se = &ev->sessions[k];
+      if (se->type == SESS_SPRINT) se->start = b->sprint_start;
+      if (se->type == SESS_QUALI) se->start = b->quali_start;
+      if (se->type == SESS_RACE) se->start = b->race_start;
+    }
+  }
+}
+
+// Merge API session times into a bundled event, session by session: an API time
+// replaces the bundled one only when the API actually has a time for it, so an
+// empty or partial answer never wipes an official bundled time.
+static void merge_sessions(const Rec *r, Event *ev) {
+  for (int i = 0; i < r->buf[7]; i++) {
+    const uint8_t *p = &r->buf[REC_HEADER + i * 5];
+    uint8_t type = p[0];
+    time_t t = (time_t)rd32(p + 1);
+    if (type >= SESS_TYPE_COUNT) continue;
+    int k = 0;
+    while (k < ev->num_sessions && ev->sessions[k].type != type) k++;
+    if (k == ev->num_sessions) {
+      if (k >= MAX_SESSIONS) continue;
+      ev->sessions[k].type = type;  // a session the bundled list does not have
+      ev->sessions[k].start = 0;
+      ev->num_sessions++;
+    }
+    if (t != 0) ev->sessions[k].start = t;
+  }
+  // Keep weekend order: by start time when both are known, else by session type
+  // (types are numbered in weekend order). Insertion sort, at most 6 entries.
+  for (int i = 1; i < ev->num_sessions; i++) {
+    Session cur = ev->sessions[i];
+    int j = i - 1;
+    while (j >= 0) {
+      const Session *o = &ev->sessions[j];
+      bool after = (o->start && cur.start) ? o->start > cur.start : o->type > cur.type;
+      if (!after) break;
+      ev->sessions[j + 1] = ev->sessions[j];
+      j--;
+    }
+    ev->sessions[j + 1] = cur;
   }
 }
 
@@ -173,8 +216,7 @@ static void build_events(time_t now) {
         APP_LOG(APP_LOG_LEVEL_INFO, "API round %d not in bundled calendar", rec->buf[0]);
         continue;
       }
-      // API session times override the bundled TBC list, but only if it has times.
-      if (rec_timed_sessions(rec) > 0) rec_sessions_to_event(rec, &s_events[i]);
+      merge_sessions(rec, &s_events[i]);
     }
   } else if (s_meta.season > BUNDLED_SEASON && bundled_all_over(now)) {
     // A later season fetched from the API replaces the finished bundled one.

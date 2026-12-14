@@ -2,7 +2,9 @@
 """Build-time data generator for the F1 calendar watchapp.
 
 Reads:
-  data/calendar_<season>.json   the official calendar (hand-maintained)
+  data/calendar_<season>.json   the official calendar and the official sprint,
+                                qualifying and race times in local track time
+                                (hand-maintained; converted to UTC here with zoneinfo)
   tools/circuits/<id>.geojson   track layouts from bacinger/f1-circuits (MIT)
 
 Writes:
@@ -19,6 +21,8 @@ import math
 import os
 import struct
 import sys
+from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SEASON_FILE = os.path.join(ROOT, 'data', 'calendar_2027.json')
@@ -135,6 +139,24 @@ def convert(track_id):
     return props, deg, out
 
 
+def utc_epoch(local, tz):
+    """'YYYY-MM-DD HH:MM' local track time -> UTC epoch seconds (DST from the IANA zone)."""
+    t = datetime.strptime(local, '%Y-%m-%d %H:%M').replace(tzinfo=ZoneInfo(tz))
+    # Reject times that do not exist or are ambiguous in that zone (DST switch).
+    back = datetime.fromtimestamp(t.timestamp(), ZoneInfo(tz)).replace(tzinfo=None)
+    assert back == t.replace(tzinfo=None) and t.utcoffset() == t.replace(fold=1).utcoffset(), local
+    return int(t.timestamp())
+
+
+def session_times(ev):
+    """Official sprint/qualifying/race times as UTC epochs, 0 = not published (TBC)."""
+    times = ev.get('times', {})
+    unknown = set(times) - {'sprint', 'quali', 'race'}
+    assert not unknown, (ev['name'], unknown)
+    assert 'sprint' not in times or ev['type'] == 'sprint', ev['name']
+    return [utc_epoch(times[k], ev['tz']) if k in times else 0 for k in ('sprint', 'quali', 'race')]
+
+
 def c_str(s):
     return '"' + s.replace('\\', '\\\\').replace('"', '\\"') + '"'
 
@@ -193,9 +215,19 @@ def main():
         sy, sm, sd = (int(v) for v in ev['start'].split('-'))
         ey, em, ed = (int(v) for v in ev['end'].split('-'))
         assert sy == ey == season, ev
-        lines.append('  { %2d, %-13s, %2d, %2d, %2d, %2d, %2d, %s, %s, %s },' % (
+        sprint, quali, race = session_times(ev)
+        if race:
+            # The race is on the last day of the weekend, local to the track.
+            assert ev['times']['race'].startswith(ev['end']), ev['name']
+        lines.append('  { %2d, %-13s, %2d, %2d, %2d, %2d, %2d, %s, %s, %s, %10du, %10du, %10du },' % (
             ev['round'], type_code[ev['type']], tracks.index(ev['track']), sm, sd, em, ed,
-            c_str(ev['name']), c_str(ev['circuit']), c_str(ev.get('short', ev['circuit']))))
+            c_str(ev['name']), c_str(ev['circuit']), c_str(ev.get('short', ev['circuit'])),
+            sprint, quali, race))
+        for key, t in zip(('sprint', 'quali', 'race'), (sprint, quali, race)):
+            if t:
+                print('R%-2d %-28s %-6s %s local -> %s UTC' % (
+                    ev['round'], ev['name'], key, ev['times'][key],
+                    datetime.fromtimestamp(t, timezone.utc).strftime('%a %Y-%m-%d %H:%M')))
     lines += ['};', '']
     with open(os.path.join(ROOT, 'src', 'c', 'calendar_data.c'), 'w', encoding='utf-8') as f:
         f.write('\n'.join(lines))

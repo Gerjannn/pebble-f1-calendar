@@ -23,7 +23,7 @@ The 2027 Formula 1 season on your wrist.
 
 Every race weekend gets its own card: the circuit drawn as a clean line, the circuit name, the round (R3/24) and the weekend dates as the championship publishes them. The app opens on the current or next event, pre-season testing included, and moves on to the next season once the last race is over.
 
-Press SELECT or tap the card for the session times: practice, sprint qualifying, sprint, qualifying and race, in your own time zone and in 12 or 24 hour format. The next session is marked in red. Until times are official the list says "Times TBC"; times are never guessed.
+Press SELECT or tap the card for the session times: practice, sprint qualifying, sprint, qualifying and race, in your own time zone and in 12 or 24 hour format. The next session is marked in red. Official 2027 sprint, qualifying and race times are built in; practice times follow from the phone once published, and until then the list says "Times TBC". Times are never guessed.
 
 - UP / DOWN or swipe to change race
 - SELECT or tap for session times
@@ -54,8 +54,8 @@ First release: the 2027 calendar with pre-season testing, track layouts, session
 | Small icon | `store/icon_80.png` | 80×80 |
 
 Screenshots and the GIF are unframed emulator captures at the exact display size, as the
-appstore requires. Screenshot 4 shows real 2026 session times moved forward 52 weeks
-(test mode), because no 2027 times were published when it was taken.
+appstore requires. Screenshot 4 shows the official 2027 times for the Saudi Arabian Grand Prix
+(watch set to CET).
 
 Regenerate:
 

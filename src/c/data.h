@@ -34,6 +34,9 @@ typedef struct {
   const char *name;
   const char *circuit;
   const char *circuit_short;
+  // Official start times (UTC epoch, 0 = not published = TBC), converted from
+  // local track time by tools/build_data.py. Practice is never bundled.
+  uint32_t sprint_start, quali_start, race_start;
 } BundledEvent;
 
 extern const uint16_t BUNDLED_SEASON;
